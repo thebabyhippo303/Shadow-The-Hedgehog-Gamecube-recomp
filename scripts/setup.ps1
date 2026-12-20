@@ -124,7 +124,7 @@ if ($Disc) {
     } elseif ($Lifted) {
         $ResFile = Join-Path $Gw 'ppc\result.json'
         $Opt = if (Test-Path $ResFile) { ((Get-Content $ResFile -Raw | ConvertFrom-Json).optimization) } else { '?' }
-        $WantOpt = if ($env:SHADOW_OPT) { $env:SHADOW_OPT } else { 'O2' }
+        $WantOpt = if ($env:SHADOW_OPT) { $env:SHADOW_OPT } else { 'O3' }
         if ($Opt -ne $WantOpt) {
             throw "setup: $(Join-Path $Gw 'ppc') was lifted at -$Opt; remove it and run Set up again for -$WantOpt"
         }

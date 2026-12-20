@@ -41,8 +41,8 @@ if [ $# -gt 0 ]; then
   elif ls "$GW"/ppc/native/*.so >/dev/null 2>&1; then
     # an existing lift is kept only when it is what make_core.sh builds today
     OPT="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("optimization", "?"))' "$GW/ppc/result.json" 2>/dev/null || echo "?")"
-    if [ "$OPT" != "${SHADOW_OPT:-O2}" ]; then
-      echo "setup: $GW/ppc was lifted at -$OPT; this version builds -${SHADOW_OPT:-O2} (much faster)." >&2
+    if [ "$OPT" != "${SHADOW_OPT:-O3}" ]; then
+      echo "setup: $GW/ppc was lifted at -$OPT; this version builds -${SHADOW_OPT:-O3}." >&2
       echo "setup: remove $GW/ppc and run setup again to re-lift (a few minutes)." >&2
       exit 1
     fi
