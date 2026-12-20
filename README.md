@@ -41,10 +41,12 @@ No game code, disc image, executable, or game assets are distributed in this rep
 
 ### Cross-Platform `KMGL` LAN Lockstep (`Linux x86-64` ↔ `Windows 11 x64`)
 
-<p align="center">
-  <img src="docs/screenshots/windows-lan-2p-select.png" alt="Shadow the Hedgehog 2P Battle Mode character select over KMGL UDP LAN lockstep" width="520"><br>
-  <em>2P Battle Mode character select (<code>1P</code> Linux x86-64 <code>GUPE8P.so</code> vs. <code>2P</code> Windows 11 x64 <code>GUPE8P.dll</code>, <code>Kami 3a2ebd5</code>): <code>Ping: 17 ms (p95 18) delay 3 direct</code>, <code>59.7 FPS</code> / <code>267%</code> max headroom. <strong><code>360/360</code> consecutive 24 MiB guest-RAM hash checks matched</strong> across <code>22,009</code> fields (<code>367.19 s</code>, <code>5,020,206</code> typed Direct GX draws, <code>0</code> FIFO bytes, <code>0</code> desyncs).</em>
-</p>
+| `1P` Host — Linux x86-64 (`GUPE8P.so`) | `2P` Joiner — Windows 11 x64 (`GUPE8P.dll`) |
+| :---: | :---: |
+| <img src="docs/screenshots/linux-lan-2p-select.jpg" alt="Linux x86-64 P1 host in 2P Battle Mode character select over KMGL LAN lockstep" width="380"> | <img src="docs/screenshots/windows-lan-2p-select.png" alt="Windows 11 x64 P2 joiner in 2P Battle Mode character select over KMGL LAN lockstep" width="380"> |
+| `59.9 FPS` · `524%` max · `19% CPU` · `Ping 18 ms (p95 38) delay 3 direct` | `59.7 FPS` · `267%` max · `39% CPU` · `Ping 17 ms (p95 18) delay 3 direct` |
+
+*Paired on `Kami-No-Shinden 3a2ebd5` (Slot A save synced over UDP, `1P` Red Shadow vs. `2P` Yellow Android Shadow → stage select → Battle Arena): **<code>360/360</code> consecutive 24 MiB guest-RAM hash checks matched** (`22,013` / `22,009` fields, `367.25 s` / `367.19 s`, `5,020,532` / `5,020,206` typed Direct GX draws, `0` FIFO bytes, `0` desyncs, clean disconnect).*
 
 > **Known open issues (honest status):**
 > - **2P split-screen Battle Arena (Eye of Providence `0.1.7`):** Both Linux and Windows 11 reproduce the same visual bug on P2's right half (static guest-RAM noise behind P2 HUD from a `+0x1400` sub-offset `g_efbCopyTextures` lookup miss). P1 left half and lockstep stay intact.
