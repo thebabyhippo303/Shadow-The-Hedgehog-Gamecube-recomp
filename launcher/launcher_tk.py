@@ -146,6 +146,16 @@ def main(L):
                    command=lambda v: (settings.__setitem__("volume", int(float(v))), save()))
     vol.set(settings.get("volume", 100))
     vol.pack(side="right", fill="x", expand=True, padx=(12, 0))
+    lr = ttk.Frame(card, style="Card.TFrame")
+    lr.pack(fill="x", pady=4)
+    ttk.Label(lr, text="LAN host (join)", style="Card.TLabel").pack(side="left")
+    lan_host_var = tk.StringVar(value=str(settings.get("lan_host") or ""))
+    lan_host_entry = tk.Entry(lr, textvariable=lan_host_var, bg="#252b3a", fg=TEXT, insertbackground=TEXT,
+                              relief="flat", highlightthickness=1, highlightbackground="#394154")
+    lan_host_entry.pack(side="right", fill="x", expand=True, padx=(12, 0))
+    lan_host_var.trace_add("write", lambda *_: (settings.__setitem__("lan_host", lan_host_var.get().strip()), save()))
+    tk.Label(card, text="LAN play requires the same compiled core on both devices. Leave LAN host blank for auto-discovery or enter a host IP.",
+             bg=CARD, fg=SUB, justify="left", wraplength=360).pack(anchor="w", pady=(2, 4))
     tip = tk.Label(card, text=L.LAUNCH_TIP, bg=CARD, fg=SUB, justify="left", wraplength=360)
     tip.pack(side="bottom", anchor="w")
 
@@ -217,10 +227,11 @@ def main(L):
         state["log"] = logs / time.strftime("run-%Y%m%d-%H%M%S.log")
         extra = []
         name = socket.gethostname()
+        lan_target = str(settings.get("lan_host") or "").strip() or "auto"
         if lan == "host":
             extra = ["--lan-host", "--lan-name", name]
         elif lan == "join":
-            extra = ["--lan-join", "auto", "--lan-name", name]
+            extra = ["--lan-join", lan_target, "--lan-name", name]
         env = dict(os.environ, SHADOW_WORK=str(L.WORK))
         env.pop("NIMBUS_LOCAL_2P", None)
         if local2:
@@ -237,10 +248,11 @@ def main(L):
         state["lan"] = lan
         game = L.SHORT[settings["game"]]
         if lan == "host":
-            note.configure(text=f"Hosting {game} on your local network: waiting for a player to choose JOIN ON LAN. "
-                                "You are player 1. (STOP LAN GAME cancels.)")
+            note.configure(text=f"Hosting {game} on your local network: waiting for a player with the same compiled core "
+                                "to choose JOIN ON LAN. You are player 1. (STOP LAN GAME cancels.)")
         elif lan == "join":
-            note.configure(text=f"Looking for a {game} host on your local network… You are player 2.")
+            where = f"at {lan_target}" if lan_target != "auto" else "on your local network"
+            note.configure(text=f"Joining {game} {where}… (Both players must use the same compiled core.) You are player 2.")
         else:
             what = " with two players" if local2 else ""
             note.configure(text=f"Playing {game}{what}… (close the game window to come back here)")
