@@ -60,8 +60,8 @@ fi
 # Defaults to lift/<game id>/idle.txt when present; set SHADOW_IDLE=0 to disable or SHADOW_IDLE=ADDR:SDA to override.
 IDLE=()
 IDLE_SPEC="${SHADOW_IDLE:-}"
-if [ -z "$IDLE_SPEC" ] && [ -f "$REPO_ROOT/lift/$GAME/idle.txt" ]; then
-  IDLE_SPEC="$(tr -d ' \t\r\n' < "$REPO_ROOT/lift/$GAME/idle.txt")"
+if [ -z "$IDLE_SPEC" ] && [ -f "$ROOT/lift/$GAME/idle.txt" ]; then
+  IDLE_SPEC="$(tr -d ' \t\r\n' < "$ROOT/lift/$GAME/idle.txt")"
 fi
 [ -n "$IDLE_SPEC" ] && [ "$IDLE_SPEC" != "0" ] && IDLE=(--idle "$IDLE_SPEC")
 # --rel-image: a REL module at the address the game links it, when make_core.sh lifted any (none on this disc)
