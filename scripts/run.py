@@ -98,8 +98,13 @@ def command(disc_arg=None, extra=()):
     if rel.is_file():
         for spec in rel.read_text().split():
             argv += ["--rel-image", spec]
-    if os.environ.get("SHADOW_IDLE"):
-        argv += ["--idle", os.environ["SHADOW_IDLE"]]
+    idle = os.environ.get("SHADOW_IDLE", "").strip()
+    if not idle:
+        idle_file = ROOT / "lift" / gid / "idle.txt"
+        if idle_file.is_file():
+            idle = idle_file.read_text().strip()
+    if idle and idle != "0":
+        argv += ["--idle", idle]
     argv += ["--disc", disc, "--eop", str(eop), "--eop-dir", str(work / "eop"), "--save-dir", str(saves), *extra]
     return argv, None
 

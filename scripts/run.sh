@@ -56,10 +56,14 @@ if [ -z "${EOP_LIB:-}" ]; then
 fi
 [ -n "${EOP_LIB:-}" ] && [ -f "$EOP_LIB" ] || { echo "run: Eye of Providence is required: run scripts/setup.sh or set EOP_LIB" >&2; exit 1; }
 
-# --idle ADDR:SDA: the SDK idle loop in SelectThread (lwz rD,SDA(r13); cmplwi rD,0; beq itself). Not derived for this
-# game yet (docs/STATUS.md); without it the host simply does not skip idle time. Set SHADOW_IDLE=ADDR:SDA to pass one.
+# --idle ADDR:SDA: the SDK idle loop in SelectThread (lwz rD,SDA(r13); cmplwi rD,0; beq itself).
+# Defaults to lift/<game id>/idle.txt when present; set SHADOW_IDLE=0 to disable or SHADOW_IDLE=ADDR:SDA to override.
 IDLE=()
-[ -n "${SHADOW_IDLE:-}" ] && IDLE=(--idle "$SHADOW_IDLE")
+IDLE_SPEC="${SHADOW_IDLE:-}"
+if [ -z "$IDLE_SPEC" ] && [ -f "$REPO_ROOT/lift/$GAME/idle.txt" ]; then
+  IDLE_SPEC="$(tr -d ' \t\r\n' < "$REPO_ROOT/lift/$GAME/idle.txt")"
+fi
+[ -n "$IDLE_SPEC" ] && [ "$IDLE_SPEC" != "0" ] && IDLE=(--idle "$IDLE_SPEC")
 # --rel-image: a REL module at the address the game links it, when make_core.sh lifted any (none on this disc)
 # The performance overlay is on by default, as the launcher sets it (launcher.py: the rows of
 # eop/user/performance.ini); a start from here writes the same rows when there are none yet.
