@@ -246,18 +246,18 @@ public class LauncherActivity extends Activity {
             List<String> lines = Files.readAllLines(Paths.log(this).toPath(), StandardCharsets.UTF_8);
             for (int i = lines.size() - 1; i >= 0; i--) {
                 String l = lines.get(i);
-                if (l.startsWith("shadow-gc: LAN: ")) {
+                if (l.startsWith("kami-gc: LAN: ")) {
                     if (l.contains("in step") || l.contains("in session") || l.contains("joining") || l.contains("looking for")
                         || l.contains("hosting") || l.contains("joined;")) break;
-                    return l.substring("shadow-gc: LAN: ".length()).replace("LAN: ", "");
+                    return l.substring("kami-gc: LAN: ".length()).replace("LAN: ", "");
                 }
             }
             for (int i = lines.size() - 1; i >= 0; i--)   // the host's crash report, when there is one
                 if (lines.get(i).startsWith("crash: ")) return "The game stopped: " + lines.get(i).substring(7);
             for (int i = lines.size() - 1; i >= 0 && i >= lines.size() - 40; i--) {
                 String l = lines.get(i);
-                if (l.startsWith("shadow-gc: stopped after")) return "Game closed.";
-                if (l.startsWith("shadow-gc: ") && !l.contains("JAudio") && !l.contains("EFB peeks")) return "The game stopped: " + l.substring("shadow-gc: ".length());
+                if (l.startsWith("kami-gc: stopped after")) return "Game closed.";
+                if (l.startsWith("kami-gc: ") && !l.contains("JAudio") && !l.contains("EFB peeks")) return "The game stopped: " + l.substring("kami-gc: ".length());
             }
         } catch (Exception ignored) { }
         return "Game closed.";
