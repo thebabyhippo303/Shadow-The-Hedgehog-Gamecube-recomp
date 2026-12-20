@@ -60,8 +60,8 @@ No game code, disc image, executable, or game assets are distributed in this rep
 
 | Platform | Shared Host | Core | Renderer | Verified | Not Yet Verified |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Linux x86-64** | `build/kami-gc` | `../work/GUPE8P/ppc/native/GUPE8P.so` | EoP `0.1.7` (`libsagas_live_graphics.so`) | 1P Story + Main Menu on `3a2ebd5` (`60.1 FPS` / `605%` max, `17% CPU`, `5,121,722` draws, `0` FIFO bytes); cross-platform `KMGL` LAN (`360/360` hashes) | Clean 2P right-half EFB copy (`+0x1400` EoP bug); formal perf pass |
-| **Windows 11 x64** | `app\bin\kami-gc.exe` | `work\GUPE8P\core\GUPE8P.dll` | EoP `0.1.7` (`libsagas_live_graphics.dll`) | Tk launcher (`4/4` green), Slot A save, Westopolis + Sonic (`15,413` fields); `3a2ebd5` zip (`71d39ed8…`) verified in `KMGL` LAN (`360/360` hashes, `22,009` fields, `0` FIFO bytes) | 2nd-boot save reload, Local 2P, clean 2P right-half EFB copy, Windows Firewall discovery UX |
+| **Linux x86-64** | `build/kami-gc` | `../work/GUPE8P/ppc/native/GUPE8P.so` | EoP `0.1.7` (`libsagas_live_graphics.so`) | 1P Story + Menu (`60.1 FPS` / `605%` max); `-O3`+`psfast` Westopolis (`80% → 52% CPU`, `124% → 192%` max, FMVs `58% → 100%` speed, `33,616` fields, `0` FIFO bytes); `KMGL` LAN (`360/360` hashes) | Clean 2P right-half EFB copy (`+0x1400` EoP bug); formal perf pass |
+| **Windows 11 x64** | `app\bin\kami-gc.exe` | `work\GUPE8P\core\GUPE8P.dll` | EoP `0.1.7` (`libsagas_live_graphics.dll`) | A (`-O2`): Slot A save, Westopolis + Sonic (`15,413` fields), `KMGL` LAN (`360/360` hashes); B2 (`04e9eb6`/`8694df3`, `-O3`+`psfast`+checked mem): `4/4` checks, 2nd-boot save reload, `F5`/`F7` v2 TMEM state (`field 4203`), `5,367` fields, `0` FIFO bytes | Westopolis on B2, Local 2P, clean 2P right-half EFB copy, Windows Firewall discovery UX |
 | **Android arm64** | `shadow.apk` (`org.nimbusrecomp.shadow`) | `GUPE8P.so` (`arm64-v8a`) | EoP `0.1.8` (`libsagas_live_graphics.so`) | Initial 508-unit build reached Westopolis on a Retroid Pocket 5. The original core was CPU-bound in gameplay. | Fresh checked-memory build, local 2P and LAN |
 
 ## Verified Disc Input & Lift Profile
@@ -135,7 +135,9 @@ Copy `../work/GUPE8P/android-core/GUPE8P.so` and your disc image to the device, 
 
 - **Shared GameCube host (`Kami-No-Shinden`):** Fetched at pinned `KAMI_COMMIT` (`8694df3`) via `scripts/kami.py` (`KAMI_HOST_DIR` overrides for local dev). Zero duplicated `host/` or `third_party/` code lives in this repository.
 - **Zero emulation / zero GX FIFO parsing (`NIMBUS_GX_NO_FIFO`):** PowerPC code is statically lifted to portable C by [Nimbus Lifter](https://github.com/thebabyhippo303/Nimbus-Lifter) (`70c9e2c`), submitting typed `NimbusGxCmd` records directly to [Eye of Providence](https://github.com/thebabyhippo303/eye-of-providence).
-- **Deterministic UDP LAN lockstep (`KMGL`):** Cross-platform 2-player input lockstep across Linux, Windows, and Android with memory-card sync and periodic guest-RAM hash checks.
+- **Deterministic UDP LAN lockstep (`KMGL`):** Cross-platform 2-player input lockstep across Linux, Windows, and Android with memory-card sync and periodic 24 MiB guest-RAM hash checks. **Both players must run the same disc and matching core build** (ABI/state mismatches stop loudly; mismatched runtime state stops on the RAM hash check).
+- **Checked-memory default (`04e9eb6`):** Builders default to `-O3` + `scripts/psfast.py` paired-single register-local inlining (`1,172` functions / `6,281` sites) with checked memory enabled (`SHADOW_FASTMEM=0`): Android ART `libsigchain` intercepts `SIGSEGV` faults, and Windows 11 maps `KUSER_SHARED_DATA` at `0x7ffe0000` (blocking the `0x40000000` 4 GiB reservation). Both `-O2` and `-O3` cores are accepted by the launcher.
+- **Cold save-state TMEM (`8694df3`):** `F5`/`F7` v2 states preserve preloaded texture memory across cold restarts.
 - **Status & Verification Log:** See [`docs/STATUS.md`](docs/STATUS.md).
 
 ## Source Gate
