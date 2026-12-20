@@ -6,7 +6,7 @@
 
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Linux%20x86--64%20%7C%20Windows%2011%20x64%20%7C%20Android%20arm64-2f81f7.svg)](#supported-platforms)
-[![Host: Kami-No-Shinden](https://img.shields.io/badge/host-Kami--No--Shinden%2066b5faa-8957e5.svg)](https://github.com/thebabyhippo303/Kami-No-Shinden)
+[![Host: Kami-No-Shinden](https://img.shields.io/badge/host-Kami--No--Shinden%2066909d0-8957e5.svg)](https://github.com/thebabyhippo303/Kami-No-Shinden)
 [![Lifter: Nimbus Lifter](https://img.shields.io/badge/lifter-Nimbus%20Lifter%2070c9e2c-d29922.svg)](https://github.com/thebabyhippo303/Nimbus-Lifter)
 [![Renderer: Eye of Providence](https://img.shields.io/badge/renderer-Eye%20of%20Providence%200.1.7%20%2F%200.1.8-0e8a16.svg)](https://github.com/thebabyhippo303/eye-of-providence)
 [![Direct GX](https://img.shields.io/badge/Direct%20GX-0%20FIFO%20bytes-brightgreen.svg)](#architecture)
@@ -39,6 +39,17 @@ No game code, disc image, executable, or game assets are distributed in this rep
 | <img src="docs/screenshots/windows-launcher.png" alt="Windows 11 Tk launcher with all 4 setup checks green" width="220"> | <img src="docs/screenshots/windows-title.png" alt="Title screen on Windows 11 at 59.8 FPS" width="220"> | <img src="docs/screenshots/windows-westopolis.png" alt="Westopolis gameplay on Windows 11 at 60.2 FPS" width="220"> | <img src="docs/screenshots/windows-sonic.png" alt="Sonic cutscene in Westopolis on Windows 11 at 60.9 FPS" width="220"> |
 | `PLAY.cmd` / Tk launcher, `GUPE8P.dll` ready | `59.8 FPS` · `100%` speed · `199%` max headroom | `60.2 FPS` · `100%` speed · `138%` max headroom | `60.9 FPS` · `100%` speed · `127%` max headroom |
 
+### Cross-Platform `KMGL` LAN Lockstep (`Linux x86-64` ↔ `Windows 11 x64`)
+
+<p align="center">
+  <img src="docs/screenshots/windows-lan-2p-select.png" alt="Shadow the Hedgehog 2P Battle Mode character select over KMGL UDP LAN lockstep" width="520"><br>
+  <em>2P Battle Mode character select (<code>1P</code> Linux x86-64 <code>GUPE8P.so</code> vs. <code>2P</code> Windows 11 x64 <code>GUPE8P.dll</code>, <code>Kami 3a2ebd5</code>): <code>Ping: 17 ms (p95 18) delay 3 direct</code>, <code>59.7 FPS</code> / <code>267%</code> max headroom. <strong><code>360/360</code> consecutive 24 MiB guest-RAM hash checks matched</strong> across <code>22,009</code> fields (<code>367.19 s</code>, <code>5,020,206</code> typed Direct GX draws, <code>0</code> FIFO bytes, <code>0</code> desyncs).</em>
+</p>
+
+> **Known open issues (honest status):**
+> - **2P split-screen Battle Arena (Eye of Providence `0.1.7`):** Both Linux and Windows 11 reproduce the same visual bug on P2's right half (static guest-RAM noise behind P2 HUD from a `+0x1400` sub-offset `g_efbCopyTextures` lookup miss). P1 left half and lockstep stay intact.
+> - **Windows LAN broadcast discovery:** With Windows Defender Firewall enabled and no inbound rule for `kami-gc.exe` / UDP `52371`, unsolicited `BEACON` broadcasts are dropped; direct unicast `--lan-join <host-ip>` connects cleanly.
+
 > *Overlay readings above are from live functional verification sessions (not formal uncapped/paced benchmark passes). The Windows run booted from `shadow-windows-x86_64.zip` (`Shadow 39b5ecc` + `Kami-No-Shinden 66b5faa` + `GUPE8P.dll` compiled at `-O2` with `llvm-mingw-20261215`), created Slot A save `GUPE8P-A.raw` (`2,097,152` B), and exited cleanly after `15,413` fields (`1,435,888` typed Direct GX draws, `0` FIFO bytes, `0` loud stops).*
 
 ---
@@ -47,8 +58,8 @@ No game code, disc image, executable, or game assets are distributed in this rep
 
 | Platform | Shared Host | Core | Renderer | Verified | Not Yet Verified |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Linux x86-64** | `build/kami-gc` | `../work/GUPE8P/ppc/native/GUPE8P.so` | EoP `0.1.7` (`libsagas_live_graphics.so`) | First boot Slot A save + Westopolis (`69,888` fields, `0` FIFO bytes); GTK launcher `1P` + `kami-gc` title (`60.0 FPS` / `393%` max) | Cross-platform LAN lockstep; formal perf pass |
-| **Windows 11 x64** | `app\bin\kami-gc.exe` | `work\GUPE8P\core\GUPE8P.dll` | EoP `0.1.7` (`libsagas_live_graphics.dll`) | Tk launcher (`4/4` green), Slot A save creation, intro FMV, title, Westopolis + Sonic (`15,413` fields, `0` FIFO bytes) | 2nd-boot save reload, Local 2P, LAN lockstep, refresh zip pin to `Kami 3a2ebd5` (2 non-binary files) |
+| **Linux x86-64** | `build/kami-gc` | `../work/GUPE8P/ppc/native/GUPE8P.so` | EoP `0.1.7` (`libsagas_live_graphics.so`) | 1P Story + Main Menu on `3a2ebd5` (`60.1 FPS` / `605%` max, `17% CPU`, `5,121,722` draws, `0` FIFO bytes); cross-platform `KMGL` LAN (`360/360` hashes) | Clean 2P right-half EFB copy (`+0x1400` EoP bug); formal perf pass |
+| **Windows 11 x64** | `app\bin\kami-gc.exe` | `work\GUPE8P\core\GUPE8P.dll` | EoP `0.1.7` (`libsagas_live_graphics.dll`) | Tk launcher (`4/4` green), Slot A save, Westopolis + Sonic (`15,413` fields); `3a2ebd5` zip (`71d39ed8…`) verified in `KMGL` LAN (`360/360` hashes, `22,009` fields, `0` FIFO bytes) | 2nd-boot save reload, Local 2P, clean 2P right-half EFB copy, Windows Firewall discovery UX |
 | **Android arm64** | `shadow.apk` (`org.nimbusrecomp.shadow`) | `GUPE8P.so` (`arm64-v8a`) | EoP `0.1.8` (`libsagas_live_graphics.so`) | Signed APK + 508/508-unit core built on `Kami-No-Shinden 66b5faa` (`37,884 → 13` PLT relocs, `0` lifted jump slots) | On-device gameplay/save/LAN proof |
 
 ## Verified Disc Input & Lift Profile
@@ -112,7 +123,7 @@ Copy `../work/GUPE8P/android-core/GUPE8P.so` and your disc image to the device, 
 
 ## Architecture
 
-- **Shared GameCube host (`Kami-No-Shinden`):** Fetched at pinned `KAMI_COMMIT` (`66b5faa`) via `scripts/kami.py` (`KAMI_HOST_DIR` overrides for local dev). Zero duplicated `host/` or `third_party/` code lives in this repository.
+- **Shared GameCube host (`Kami-No-Shinden`):** Fetched at pinned `KAMI_COMMIT` (`66909d0`) via `scripts/kami.py` (`KAMI_HOST_DIR` overrides for local dev). Zero duplicated `host/` or `third_party/` code lives in this repository.
 - **Zero emulation / zero GX FIFO parsing (`NIMBUS_GX_NO_FIFO`):** PowerPC code is statically lifted to portable C by [Nimbus Lifter](https://github.com/thebabyhippo303/Nimbus-Lifter) (`70c9e2c`), submitting typed `NimbusGxCmd` records directly to [Eye of Providence](https://github.com/thebabyhippo303/eye-of-providence).
 - **Deterministic UDP LAN lockstep (`KMGL`):** Cross-platform 2-player input lockstep across Linux, Windows, and Android with memory-card sync and periodic guest-RAM hash checks.
 - **Status & Verification Log:** See [`docs/STATUS.md`](docs/STATUS.md).
