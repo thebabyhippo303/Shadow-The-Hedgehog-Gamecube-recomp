@@ -92,6 +92,19 @@ fixed arena overlaps a reserved address range.
 
 ## Quick Start
 
+### Before a LAN game
+
+Use the same disc image and build the cores from the same source revision
+with the same optimization and memory settings. Windows, Linux and Android
+can use their own native file formats. A mismatched build stops before the
+host transfers the session card. If an older core has no build ID, rerun
+setup on desktop or rebuild and reselect the Android core. A manually
+supplied core takes precedence over a generated one.
+
+Leave the host address blank for discovery, or enter the host’s IPv4 address
+to join directly. On desktop, set `KAMI_LAN_NAME` before opening the launcher
+to show a nickname in place of the system hostname.
+
 ### Linux x86-64
 
 ```bash

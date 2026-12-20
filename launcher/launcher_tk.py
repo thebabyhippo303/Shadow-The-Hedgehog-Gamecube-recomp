@@ -226,7 +226,7 @@ def main(L):
         logs.mkdir(parents=True, exist_ok=True)
         state["log"] = logs / time.strftime("run-%Y%m%d-%H%M%S.log")
         extra = []
-        name = socket.gethostname()
+        name = os.environ.get("KAMI_LAN_NAME") or socket.gethostname()
         lan_target = str(settings.get("lan_host") or "").strip() or "auto"
         if lan == "host":
             extra = ["--lan-host", "--lan-name", name]

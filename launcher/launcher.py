@@ -622,7 +622,7 @@ def gui_main():
             if local2:
                 env["NIMBUS_LOCAL_2P"] = "both"  # one window, two players (Eye of Providence)
             argv = [str(ROOT / "scripts/run.sh"), self.disc()]
-            name = socket.gethostname()
+            name = os.environ.get("KAMI_LAN_NAME") or socket.gethostname()
             lan_target = str(self.settings.get("lan_host") or "").strip() or "auto"
             if lan == "host":
                 argv += ["--lan-host", "--lan-name", name]
