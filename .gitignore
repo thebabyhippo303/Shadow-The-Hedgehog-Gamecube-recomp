@@ -1,0 +1,20 @@
+# Game data and everything generated from it stay out of the tree.
+*.iso
+*.gcm
+*.dol
+*.nkit.iso
+*.zip
+*.7z
+ugc-*.so
+work/
+ppc/
+saves/
+*.raw
+core
+core.*
+# Builds and session output
+build/
+eop-session/
+smoke-out/
+*.log
+__pycache__/
