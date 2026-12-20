@@ -43,6 +43,7 @@ public class LauncherActivity extends Activity {
     Button[] gameButtons = new Button[IDS.length];
     TextView discRow, coreRow, rendererRow, note;
     Button play, local2, lanHost, lanJoin;
+    boolean copying;
     boolean started;   // a game was started from here: the note says how it ended
 
     @Override protected void onCreate(Bundle state) {
@@ -119,16 +120,17 @@ public class LauncherActivity extends Activity {
         discRow.setText((discOk ? "✓ Disc: " + discId + " (" + NAMES[g] + ")" : "✗ Disc: " + (disc == null ? "no disc chosen" : "that disc is " + discId)));
         discRow.setTextColor(discOk ? GOOD : BAD);
         File core = Paths.core(this, game());
-        boolean coreOk = core.isFile();
+        boolean coreOk = core.isFile() && isArm64Elf(core);
         coreRow.setText(coreOk ? "✓ Game: core you supplied (" + (core.length() >> 20) + " MB)" : "✗ Game: no core: choose this game's Android core (.so)");
         coreRow.setTextColor(coreOk ? GOOD : BAD);
         rendererRow.setText("✓ Renderer: Eye of Providence " + getString(R.string.eop_version) + " (included)");
         rendererRow.setTextColor(GOOD);
-        boolean ready = discOk && coreOk;
+        boolean ready = discOk && coreOk && !copying;
         for (Button b : new Button[] {play, local2, lanHost, lanJoin}) { b.setEnabled(ready); style(b, b == play && ready); }
     }
 
     void pick(int what) {
+        if (copying) return;
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
         i.setType("*/*");
@@ -140,33 +142,49 @@ public class LauncherActivity extends Activity {
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
         if (request == PICK_DISC) {
+            String id = discId(uri);
+            if (!game().equals(id)) {
+                note.setText("Choose the USA disc (GUPE8P) in ISO or GCM format.");
+                return;
+            }
             try {
                 getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            } catch (Exception ignored) { }
-            String id = discId(uri);
-            if (id == null) { note.setText("That file is not a GameCube disc image (ISO or GCM)."); return; }
-            String gameNow = game();
-            for (String g : IDS) if (g.equals(id)) gameNow = g;
-            prefs.edit().putString("game", gameNow).putString("disc." + gameNow, uri.toString()).putString("discid." + gameNow, id).apply();
-            note.setText(id.equals(gameNow) ? NAMES[gameIndex()] + " disc chosen." : "That disc is " + id + ", not Shadow the Hedgehog (GUPE8P).");
-        } else {
+            } catch (SecurityException e) {
+                note.setText("Choose the disc from storage that grants persistent read access.");
+                return;
+            }
+            prefs.edit().putString("disc." + game(), uri.toString()).putString("discid." + game(), id).apply();
+            note.setText("Disc selected. Choose the matching Android core.");
+        } else if (request == PICK_CORE && !copying) {
             File to = Paths.core(this, game());
-            note.setText("Copying the core…");
+            copying = true;
+            note.setText("Importing the arm64 core…");
             new Thread(() -> {
                 String msg;
-                try (InputStream in = getContentResolver().openInputStream(uri); OutputStream out = new FileOutputStream(to)) {
-                    byte[] buf = new byte[1 << 20];
-                    int n;
-                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                    msg = isArm64Elf(to) ? NAMES[gameIndex()] + " core copied (" + (to.length() >> 20) + " MB)."
-                                         : "That file is not an Android arm64 library (.so).";
-                    if (!isArm64Elf(to)) to.delete();
+                File tmp = null;
+                try {
+                    tmp = File.createTempFile("import-", ".part", to.getParentFile());
+                    try (InputStream in = getContentResolver().openInputStream(uri);
+                         OutputStream out = new FileOutputStream(tmp)) {
+                        if (in == null) throw new java.io.IOException("Cannot open the selected file");
+                        byte[] buf = new byte[1 << 20];
+                        int n;
+                        while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                    }
+                    if (!isArm64Elf(tmp)) throw new java.io.IOException("Choose an Android arm64 shared library");
+                    android.system.Os.rename(tmp.getAbsolutePath(), to.getAbsolutePath());
+                    msg = "Core imported (" + (to.length() >> 20) + " MiB).";
                 } catch (Exception e) {
-                    msg = "The core could not be copied: " + e.getMessage();
+                    msg = "Import failed. " + e.getMessage();
+                } finally {
+                    if (tmp != null) tmp.delete();
                 }
                 final String m = msg;
-                runOnUiThread(() -> { note.setText(m); refresh(); });
-            }).start();
+                runOnUiThread(() -> {
+                    copying = false;
+                    if (!isDestroyed()) { note.setText(m); refresh(); }
+                });
+            }, "import-core").start();
         }
         refresh();
     }
@@ -175,7 +193,7 @@ public class LauncherActivity extends Activity {
     String discId(Uri uri) {
         try (InputStream in = getContentResolver().openInputStream(uri)) {
             byte[] h = new byte[0x20];
-            if (in.read(h) < h.length) return null;
+            new java.io.DataInputStream(in).readFully(h);
             // GameCube magic at 0x1C
             if ((h[0x1C] & 0xFF) != 0xC2 || (h[0x1D] & 0xFF) != 0x33 || (h[0x1E] & 0xFF) != 0x9F || (h[0x1F] & 0xFF) != 0x3D) return null;
             return new String(h, 0, 6, StandardCharsets.US_ASCII);
@@ -187,13 +205,15 @@ public class LauncherActivity extends Activity {
     static boolean isArm64Elf(File f) {
         try (InputStream in = new java.io.FileInputStream(f)) {
             byte[] h = new byte[20];
-            return in.read(h) == 20 && h[0] == 0x7F && h[1] == 'E' && h[2] == 'L' && h[3] == 'F' && h[18] == (byte) 0xB7;
+            return in.read(h) == 20 && h[0] == 0x7F && h[1] == 'E' && h[2] == 'L' && h[3] == 'F' && h[4] == 2 && h[5] == 1
+                && h[16] == 3 && h[17] == 0 && h[18] == (byte) 0xB7 && h[19] == 0;
         } catch (Exception e) {
             return false;
         }
     }
 
     void start(boolean local2Players, String lan) {
+        if (copying || !play.isEnabled()) return;
         String g = game();
         Intent i = new Intent(this, GameActivity.class);
         i.putExtra("game", g);

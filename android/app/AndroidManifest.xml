@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.nimbusrecomp.shadow" android:versionCode="1" android:versionName="0.1">
+    package="org.nimbusrecomp.shadow" android:versionCode="1" android:versionName="0.1.0">
   <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="33"/>
   <uses-feature android:glEsVersion="0x00030000"/>
   <uses-feature android:name="android.hardware.vulkan.version" android:version="0x401000" android:required="true"/>

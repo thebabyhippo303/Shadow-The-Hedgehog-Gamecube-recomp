@@ -24,6 +24,7 @@ public class GameActivity extends SDLActivity {
 
     @Override protected void onCreate(Bundle state) {
         try {
+            Os.setenv("NIMBUS_GAME_TITLE", "Shadow the Hedgehog", true);
             Os.setenv("NIMBUS_GAME_ID", getIntent().getStringExtra("game"), true);
             if (getIntent().getBooleanExtra("local2", false)) Os.setenv("NIMBUS_LOCAL_2P", "both", true);
             else Os.unsetenv("NIMBUS_LOCAL_2P");
@@ -53,6 +54,13 @@ public class GameActivity extends SDLActivity {
         a.add("--eop"); a.add(new File(getApplicationInfo().nativeLibraryDir, "libsagas_live_graphics.so").getPath());
         a.add("--eop-dir"); a.add(new File(work, "eop").getPath());
         a.add("--save-dir"); a.add(Paths.saves(this, game).getPath());
+        for (String spec : getResources().getStringArray(R.array.idle_specs)) {
+            if (spec.startsWith(game + "=")) {
+                a.add("--idle");
+                a.add(spec.substring(game.length() + 1));
+                break;
+            }
+        }
         String lan = getIntent().getStringExtra("lan");
         if ("host".equals(lan)) { a.add("--lan-host"); a.add("--lan-name"); a.add(android.os.Build.MODEL); }
         if ("join".equals(lan)) { a.add("--lan-join"); a.add("auto"); a.add("--lan-name"); a.add(android.os.Build.MODEL); }
