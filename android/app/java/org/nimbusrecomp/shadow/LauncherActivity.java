@@ -15,6 +15,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -43,6 +44,7 @@ public class LauncherActivity extends Activity {
     Button[] gameButtons = new Button[IDS.length];
     TextView discRow, coreRow, rendererRow, note;
     Button play, local2, lanHost, lanJoin;
+    EditText hostAddress;
     boolean copying;
     boolean started;   // a game was started from here: the note says how it ended
 
@@ -63,6 +65,18 @@ public class LauncherActivity extends Activity {
             picker.addView(gameButtons[i]);
         }
         titles.addView(picker);
+        titles.addView(text("LAN requires the same disc image and core build on both devices.", 14, SUB, false));
+        hostAddress = new EditText(this);
+        hostAddress.setHint("Host IPv4 address · leave blank to discover");
+        hostAddress.setContentDescription("Optional LAN host IPv4 address for joining");
+        hostAddress.setSingleLine(true);
+        hostAddress.setTextSize(15);
+        hostAddress.setTextColor(TEXT);
+        hostAddress.setHintTextColor(SUB);
+        hostAddress.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789."));
+        hostAddress.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(15)});
+        hostAddress.setSaveEnabled(false);
+        titles.addView(hostAddress);
         head.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         LinearLayout plays = column(0);
         play = button("▶  PLAY", v -> start(false, null));
@@ -220,13 +234,22 @@ public class LauncherActivity extends Activity {
         i.putExtra("disc", prefs.getString("disc." + g, ""));
         i.putExtra("local2", local2Players);
         if (lan != null) i.putExtra("lan", lan);
+        if ("join".equals(lan)) {
+            String ip = hostAddress.getText().toString().trim();
+            if (!ip.isEmpty() && !android.util.Patterns.IP_ADDRESS.matcher(ip).matches()) {
+                hostAddress.setError("Enter a complete IPv4 address or clear this field for discovery");
+                hostAddress.requestFocus();
+                return;
+            }
+            i.putExtra("hostAddress", ip.isEmpty() ? "auto" : ip);
+        }
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         Paths.log(this).delete();
         writePerformanceRows();
         started = true;
         String what = lan == null ? (local2Players ? " with two players" : "") : "";
         note.setText("host".equals(lan) ? "Hosting " + NAMES[gameIndex()] + " on your local network: waiting for a player to choose JOIN ON LAN. You are player 1."
-                   : "join".equals(lan) ? "Looking for a " + NAMES[gameIndex()] + " host on your local network… You are player 2."
+                   : "join".equals(lan) ? "Connecting to the LAN host… You are player 2."
                    : "Playing " + NAMES[gameIndex()] + what + "…");
         startActivity(i);
     }

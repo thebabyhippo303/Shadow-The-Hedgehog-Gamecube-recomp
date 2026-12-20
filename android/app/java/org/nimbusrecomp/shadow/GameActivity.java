@@ -63,7 +63,12 @@ public class GameActivity extends SDLActivity {
         }
         String lan = getIntent().getStringExtra("lan");
         if ("host".equals(lan)) { a.add("--lan-host"); a.add("--lan-name"); a.add(android.os.Build.MODEL); }
-        if ("join".equals(lan)) { a.add("--lan-join"); a.add("auto"); a.add("--lan-name"); a.add(android.os.Build.MODEL); }
+        if ("join".equals(lan)) {
+            String address = getIntent().getStringExtra("hostAddress");
+            a.add("--lan-join");
+            a.add(address == null || address.isEmpty() ? "auto" : address);
+            a.add("--lan-name"); a.add(android.os.Build.MODEL);
+        }
         return a.toArray(new String[0]);
     }
 
