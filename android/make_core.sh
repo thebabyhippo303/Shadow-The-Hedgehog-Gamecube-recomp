@@ -6,6 +6,8 @@
 # goes to $WORK (default ../work next to this checkout).
 #
 #   ANDROID_NDK=/path/to/android-ndk-r29 android/make_core.sh /path/to/game.iso
+# Use the same checked import as the desktop for RVZ, WIA, NKit ISO, ISO, GCM, ZIP and 7z.
+# Copy the resulting disc image (not a compressed archive) and the arm64 library to Android.
 #
 # If $WORK/<game id>/ppc/source/build.json already exists from an earlier lift, it is
 # reused directly; otherwise Nimbus Lifter emits the portable C tree there first.
@@ -28,7 +30,9 @@ STRIP="$TOOLCHAIN/llvm-strip"
 NM="$TOOLCHAIN/llvm-nm"
 [ -x "$CC" ] || { echo "android/make_core.sh: compiler not found: $CC" >&2; exit 1; }
 
-GAME="$(python3 -I "$REPO_ROOT/scripts/shadowdisc.py" info "$DISC" | cut -d" " -f1)"
+export SHADOW_WORK="$WORK"
+DISC="$(python3 -IB "$REPO_ROOT/scripts/shadowdisc.py" import "$DISC")"
+GAME="$(python3 -IB "$REPO_ROOT/scripts/shadowdisc.py" info "$DISC" | cut -d" " -f1)"
 GW="$WORK/$GAME"
 if [ ! -f "$REPO_ROOT/lift/$GAME/lift-profile.json" ]; then
   echo "android/make_core.sh: $GAME has no lift profile yet (lift/README.md)" >&2
