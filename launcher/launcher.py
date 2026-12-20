@@ -221,8 +221,9 @@ def status(settings):
     if core and kind == "supplied":
         game = (True, f"core you supplied: {core.name}")
     elif core:
-        game = (opt == "O2", "lifted: one core (main.dol)" if opt == "O2" else
-                f"lifted at -{opt or 'O?'}, a slow build: remove work/{gid}/ppc, then Set up")
+        ready = opt in ("O2", "O3")
+        game = (ready, f"Native core: {core.name} (-{opt})" if ready else
+                "Run Set up to rebuild from the cached source")
     elif kind == "stale":
         game = (False, f"an older lift: remove work/{gid}/ppc, then Set up")
     elif (ROOT / "lift" / gid / "lift-profile.json").is_file():

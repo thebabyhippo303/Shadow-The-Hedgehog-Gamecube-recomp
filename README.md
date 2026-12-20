@@ -6,7 +6,7 @@
 
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Linux%20x86--64%20%7C%20Windows%2011%20x64%20%7C%20Android%20arm64-2f81f7.svg)](#supported-platforms)
-[![Host: Kami-No-Shinden](https://img.shields.io/badge/host-Kami--No--Shinden%2066909d0-8957e5.svg)](https://github.com/thebabyhippo303/Kami-No-Shinden)
+[![Host: Kami-No-Shinden](https://img.shields.io/badge/host-Kami--No--Shinden%208694df3-8957e5.svg)](https://github.com/thebabyhippo303/Kami-No-Shinden)
 [![Lifter: Nimbus Lifter](https://img.shields.io/badge/lifter-Nimbus%20Lifter%2070c9e2c-d29922.svg)](https://github.com/thebabyhippo303/Nimbus-Lifter)
 [![Renderer: Eye of Providence](https://img.shields.io/badge/renderer-Eye%20of%20Providence%200.1.7%20%2F%200.1.8-0e8a16.svg)](https://github.com/thebabyhippo303/eye-of-providence)
 [![Direct GX](https://img.shields.io/badge/Direct%20GX-0%20FIFO%20bytes-brightgreen.svg)](#architecture)
@@ -62,16 +62,24 @@ No game code, disc image, executable, or game assets are distributed in this rep
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Linux x86-64** | `build/kami-gc` | `../work/GUPE8P/ppc/native/GUPE8P.so` | EoP `0.1.7` (`libsagas_live_graphics.so`) | 1P Story + Main Menu on `3a2ebd5` (`60.1 FPS` / `605%` max, `17% CPU`, `5,121,722` draws, `0` FIFO bytes); cross-platform `KMGL` LAN (`360/360` hashes) | Clean 2P right-half EFB copy (`+0x1400` EoP bug); formal perf pass |
 | **Windows 11 x64** | `app\bin\kami-gc.exe` | `work\GUPE8P\core\GUPE8P.dll` | EoP `0.1.7` (`libsagas_live_graphics.dll`) | Tk launcher (`4/4` green), Slot A save, Westopolis + Sonic (`15,413` fields); `3a2ebd5` zip (`71d39ed8…`) verified in `KMGL` LAN (`360/360` hashes, `22,009` fields, `0` FIFO bytes) | 2nd-boot save reload, Local 2P, clean 2P right-half EFB copy, Windows Firewall discovery UX |
-| **Android arm64** | `shadow.apk` (`org.nimbusrecomp.shadow`) | `GUPE8P.so` (`arm64-v8a`) | EoP `0.1.8` (`libsagas_live_graphics.so`) | Signed APK + 508/508-unit core built on `Kami-No-Shinden 66b5faa` (`37,884 → 13` PLT relocs, `0` lifted jump slots) | On-device gameplay/save/LAN proof |
+| **Android arm64** | `shadow.apk` (`org.nimbusrecomp.shadow`) | `GUPE8P.so` (`arm64-v8a`) | EoP `0.1.8` (`libsagas_live_graphics.so`) | Initial 508-unit build reached Westopolis on a Retroid Pocket 5. The original core was CPU-bound in gameplay. | Fresh checked-memory build, local 2P and LAN |
 
 ## Verified Disc Input & Lift Profile
+
+New builds use `-O3`, paired-single inlining and checked memory accesses.
+Existing `-O2` cores are also accepted. On ELF targets the builder separates
+cold fallback code. Set `SHADOW_PSFAST=0` or `SHADOW_SPLIT_COLD=0` to disable a
+pass. Linux and Android can opt into experimental arena memory with
+`SHADOW_FASTMEM=1`. In handheld testing, frequent memory-mapped device
+accesses made this path slower. Windows uses checked memory because the
+fixed arena overlaps a reserved address range.
 
 | Field | Value |
 | :--- | :--- |
 | **Game / Region / ID** | *Shadow the Hedgehog* (USA) · `GUPE8P` |
 | **`main.dol` size / SHA-256** | `5,768,800` B · `c4ab471c654fea354658477a11601274b9de259fa4820eb56bd677a53cdd5d0f` |
 | **REL modules** | None (`main.dol` only) |
-| **Lifted core (`-O2`)** | `34,454` guest functions · `508` compilation units · `0` unknown opcodes |
+| **Lifted core** | `34,454` guest functions · `508` compilation units · `0` unknown opcodes |
 | **Direct GX profile** | `305` sites (`1` `gxbegin-lift`, `131` scope, `125` gpbatch, `48` gpbatch-cont) · `108` static records |
 | **Idle loop hook** | `0x80377AB4:23288` (`lift/GUPE8P/idle.txt`, `SelectThread` latch) |
 | **AX DSP microcode** | Apr 2004 (`fnv 7708bdfa41638a48`), accepted by fingerprint |
@@ -125,7 +133,7 @@ Copy `../work/GUPE8P/android-core/GUPE8P.so` and your disc image to the device, 
 
 ## Architecture
 
-- **Shared GameCube host (`Kami-No-Shinden`):** Fetched at pinned `KAMI_COMMIT` (`66909d0`) via `scripts/kami.py` (`KAMI_HOST_DIR` overrides for local dev). Zero duplicated `host/` or `third_party/` code lives in this repository.
+- **Shared GameCube host (`Kami-No-Shinden`):** Fetched at pinned `KAMI_COMMIT` (`8694df3`) via `scripts/kami.py` (`KAMI_HOST_DIR` overrides for local dev). Zero duplicated `host/` or `third_party/` code lives in this repository.
 - **Zero emulation / zero GX FIFO parsing (`NIMBUS_GX_NO_FIFO`):** PowerPC code is statically lifted to portable C by [Nimbus Lifter](https://github.com/thebabyhippo303/Nimbus-Lifter) (`70c9e2c`), submitting typed `NimbusGxCmd` records directly to [Eye of Providence](https://github.com/thebabyhippo303/eye-of-providence).
 - **Deterministic UDP LAN lockstep (`KMGL`):** Cross-platform 2-player input lockstep across Linux, Windows, and Android with memory-card sync and periodic guest-RAM hash checks.
 - **Status & Verification Log:** See [`docs/STATUS.md`](docs/STATUS.md).

@@ -416,7 +416,9 @@ def main(argv):
         objcopy_bin = find_tool(cc, "objcopy")
 
     opt = os.environ.get(OPT_ENV) or "O3"
-    use_fastmem = os.environ.get(FASTMEM_ENV, "1") != "0"
+    # The x86-64 arena spans the Windows shared user page. Keep the portable
+    # memory helpers on Windows, including cross-builds. Linux can opt in.
+    use_fastmem = not coff_pe and os.environ.get(FASTMEM_ENV, "0") == "1"
     use_psfast = os.environ.get(PSFAST_ENV, "1") != "0"
     use_split_cold = not coff_pe and os.environ.get(SPLIT_COLD_ENV, "1") != "0"
     jobs = int(os.environ.get("JOBS") or (os.cpu_count() or 4))
@@ -506,9 +508,10 @@ def main(argv):
                 req_exports.append(prefix + "nimbus_gx_stream")
 
         module = dst / f"{game}{ext}"
+        candidate = obj_dir / module.name
         link_cmd = [str(cc), "-shared"]
         if coff_pe:
-            link_cmd += ["-Wl,--export-all-symbols", "-o", str(module), *map(str, objs)]
+            link_cmd += ["-Wl,--export-all-symbols", "-o", str(candidate), *map(str, objs)]
         else:
             link_cmd += ["-Wl,-z,defs", "-Wl,-Bsymbolic-functions"]
             if use_split_cold:
@@ -520,20 +523,22 @@ def main(argv):
                     lld = Path(found) if found else None
                 if lld:
                     link_cmd.extend([f"--ld-path={lld}", "-Wl,-z,keep-text-section-prefix"])
-            link_cmd += ["-o", str(module), *map(str, objs), "-lm"]
+            link_cmd += ["-o", str(candidate), *map(str, objs), "-lm"]
         subprocess.run(link_cmd, check=True)
+        if coff_pe:
+            exports = subprocess.check_output([str(objdump), "-p", str(candidate)], text=True, errors="replace")
+        else:
+            exports = subprocess.check_output([str(nm_bin), "-D", "--defined-only", str(candidate)], text=True, errors="replace")
+        for req in req_exports:
+            if req not in exports:
+                raise RuntimeError(f"compiled module {module} is missing required export {req}")
+
+        mod_sha = sha256_file(candidate)
+        # Only replace a working core once linking and export checks succeed.
+        os.replace(candidate, module)
     finally:
         shutil.rmtree(obj_dir, ignore_errors=True)
 
-    if coff_pe:
-        exports = subprocess.check_output([str(objdump), "-p", str(module)], text=True, errors="replace")
-    else:
-        exports = subprocess.check_output([str(nm_bin), "-D", "--defined-only", str(module)], text=True, errors="replace")
-    for req in req_exports:
-        if req not in exports:
-            raise RuntimeError(f"compiled module {module} is missing required export {req}")
-
-    mod_sha = sha256_file(module)
     res.update(status="compiled",
                module=module.relative_to(out).as_posix(),
                module_sha256=mod_sha,
