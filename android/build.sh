@@ -17,6 +17,7 @@ OUT="$WORK/android"
 B="$OUT/build"
 : "${ANDROID_NDK:?set ANDROID_NDK}" "${ANDROID_BUILD_TOOLS:?set ANDROID_BUILD_TOOLS}" "${ANDROID_JAR:?set ANDROID_JAR}"
 : "${JAVA_HOME:?set JAVA_HOME}"
+export PATH="$JAVA_HOME/bin:$PATH"
 KEYSTORE="${SHADOW_KEYSTORE:-$OUT/shadow-release.keystore}"
 mkdir -p "$OUT" "$B"
 
@@ -33,7 +34,8 @@ if [ ! -f "$EOP/lib/arm64-v8a/libsagas_live_graphics.so" ]; then
 fi
 
 echo "== host (libmain.so)"
-cmake -S "$ROOT/android" -B "$B/native" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" \
+KAMI="$(python3 -IB "$ROOT/scripts/kami.py" --work "$WORK")"
+cmake -S "$ROOT/android" -DKAMI_HOST_DIR="$KAMI" -B "$B/native" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" \
   -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-30 -DANDROID_STL=c++_shared -DCMAKE_BUILD_TYPE=Release >/dev/null
 ninja -j "${JOBS:-2}" -C "$B/native" main
 

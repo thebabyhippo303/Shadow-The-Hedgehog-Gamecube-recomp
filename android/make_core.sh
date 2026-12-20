@@ -91,7 +91,7 @@ jobs = int(sys.argv[8])
 
 plan = json.loads((src_dir / "build.json").read_text())
 units = plan["units"]
-flags = [*plan["flags"], "-" + opt]
+flags = [*plan["flags"], "-" + opt, "-fno-semantic-interposition"]
 exports = list(plan.get("exports", []))
 if "nimbus_gx_stream" not in exports:
     exports.append("nimbus_gx_stream")
@@ -137,7 +137,7 @@ with tempfile.TemporaryDirectory(dir=out_dir, prefix=".obj-") as tmp:
         objects = list(pool.map(compile_one, enumerate(units)))
 
     raw_so = obj_dir / f"{game}.so"
-    subprocess.run([cc, "-shared", "-Wl,-z,defs", "-o", str(raw_so), *map(str, objects), "-lm"], check=True)
+    subprocess.run([cc, "-shared", "-Wl,-z,defs", "-Wl,-Bsymbolic-functions", "-o", str(raw_so), *map(str, objects), "-lm"], check=True)
     subprocess.run([strip, "--strip-unneeded", str(raw_so)], check=True)
 
     sym_out = subprocess.check_output([nm, "-D", "--defined-only", str(raw_so)], text=True)
