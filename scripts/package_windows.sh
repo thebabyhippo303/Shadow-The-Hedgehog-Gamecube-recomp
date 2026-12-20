@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-only
 # Cross-build the downloadable Windows x64 package (../work/windows/shadow-windows-x86_64.zip) on Linux:
-#   - prebuilt host (app/bin/shadow-gc.exe, cross-built with pinned LLVM-MinGW 20261215) plus full GPL-3.0 host source
+#   - prebuilt shared host (app/bin/kami-gc.exe, cross-built with pinned LLVM-MinGW 20261215) plus verified GPL-3.0 Kami-No-Shinden source
 #   - pinned Eye of Providence 0.1.7 Windows x64 release (app/eye-of-providence-0.1.7-windows-x86_64/, SHA-256 checked)
-#   - launcher, lift profiles (70c9e2c), setup/lift scripts, PLAY.cmd, and empty work/ folder
+#   - launcher, lift profile (70c9e2c), setup/lift scripts, PLAY.cmd, and empty work/ folder
 #   - zero game data, discs, cores or saves
 #
 #   scripts/package_windows.sh   -> ../work/windows/shadow-windows-x86_64.zip
@@ -14,7 +14,7 @@ OUT="$WORK/windows"
 TOOLS="$WORK/tools"
 mkdir -p "$OUT" "$TOOLS"
 
-LLVM_MINGW=llvm-mingw-20261215-ucrt-x86_64-ubuntu-22.04-x86_64
+LLVM_MINGW=llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64
 LLVM_TAR="$TOOLS/$LLVM_MINGW.tar.xz"
 CC="${MINGW_CC:-}"
 CXX="${MINGW_CXX:-}"
@@ -50,27 +50,31 @@ if [ ! -f "$WORK/$EOP_NAME/bin/libsagas_live_graphics.dll" ]; then
   rm -rf "$WORK/$EOP_NAME" && unzip -q "$EOP_ZIP" -d "$WORK"
 fi
 
-echo "== host (shadow-gc.exe)"
-OBJ="$OUT/obj"
-rm -rf "$OBJ" && mkdir -p "$OBJ"
-HASHI="$ROOT/third_party/hashi/components"
-INC=(-I "$ROOT/host" -I "$HASHI/gc-dev/include" -I "$HASHI/gc-cheats/include")
-"$CC" -std=c11 -O2 -DNDEBUG "${INC[@]}" -c "$HASHI/gc-dev/src/gc_dev.c" -o "$OBJ/gc_dev.o"
-"$CC" -std=c11 -O2 -DNDEBUG "${INC[@]}" -c "$HASHI/gc-cheats/src/gc_cheats.c" -o "$OBJ/gc_cheats.o"
-for s in gc_ax gc_host gc_disc gc_lan; do
-  "$CXX" -std=c++17 -O3 -DNDEBUG "${INC[@]}" -c "$ROOT/host/$s.cpp" -o "$OBJ/$s.o"
-done
-
 STAGE="$OUT/stage/shadow-windows-x86_64"
 APP="$STAGE/app"
 rm -rf "$OUT/stage" "$OUT/shadow-windows-x86_64.zip"
 mkdir -p "$APP/bin" "$STAGE/work"
-"$CXX" -static -o "$APP/bin/shadow-gc.exe" "$OBJ"/*.o -lws2_32
-[ -n "$STRIP" ] && [ -x "$STRIP" ] && "$STRIP" --strip-unneeded "$APP/bin/shadow-gc.exe"
 
-for f in LICENSE PROVENANCE.md README.md CMakeLists.txt; do [ -f "$ROOT/$f" ] && cp "$ROOT/$f" "$APP/$f"; done
+echo "== Kami-No-Shinden host source"
+KAMI="$(python3 -IB "$ROOT/scripts/kami.py" --work "$WORK" --stage "$APP/Kami-No-Shinden")"
+
+echo "== host (kami-gc.exe)"
+OBJ="$OUT/obj"
+rm -rf "$OBJ" && mkdir -p "$OBJ"
+HASHI="$KAMI/third_party/hashi/components"
+INC=(-I "$KAMI/src" -I "$HASHI/gc-dev/include" -I "$HASHI/gc-cheats/include")
+"$CC" -std=c11 -O2 -DNDEBUG "${INC[@]}" -c "$HASHI/gc-dev/src/gc_dev.c" -o "$OBJ/gc_dev.o"
+"$CC" -std=c11 -O2 -DNDEBUG "${INC[@]}" -c "$HASHI/gc-cheats/src/gc_cheats.c" -o "$OBJ/gc_cheats.o"
+for s in gc_ax gc_host gc_disc gc_lan; do
+  "$CXX" -std=c++17 -O3 -DNDEBUG "${INC[@]}" -c "$KAMI/src/$s.cpp" -o "$OBJ/$s.o"
+done
+
+"$CXX" -static -o "$APP/bin/kami-gc.exe" "$OBJ"/*.o -lws2_32
+[ -n "$STRIP" ] && [ -x "$STRIP" ] && "$STRIP" --strip-unneeded "$APP/bin/kami-gc.exe"
+
+for f in LICENSE PROVENANCE.md README.md; do [ -f "$ROOT/$f" ] && cp "$ROOT/$f" "$APP/$f"; done
 for f in LICENSE PROVENANCE.md README.md; do [ -f "$ROOT/$f" ] && cp "$ROOT/$f" "$STAGE/$f"; done
-for d in docs host launcher lift scripts third_party; do cp -R "$ROOT/$d" "$APP/$d"; done
+for d in docs launcher lift scripts; do cp -R "$ROOT/$d" "$APP/$d"; done
 find "$APP" -name '__pycache__' -o -name '*.pyc' | xargs -r rm -rf
 cp -R "$WORK/$EOP_NAME" "$APP/$EOP_NAME"
 

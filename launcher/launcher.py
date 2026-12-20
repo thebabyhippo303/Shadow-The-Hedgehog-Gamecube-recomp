@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# Copyright (c) 2026 The SMS GC TNRP contributors.
+# Copyright (c) 2026 The Shadow the Hedgehog GC Recomp contributors.
 """Graphical launcher for the Shadow the Hedgehog port.
 
 Pick your disc (ISO, NKit ISO, or the 7z/zip it came in), set it up once
@@ -192,8 +192,8 @@ def stop_lines(log_text, rc):
             return [line]
     if rc == 2:  # a loud stop: its reason is the host's last own line
         for line in reversed(lines):
-            if line.startswith("shadow-gc: "):
-                return [line[len("shadow-gc: "):]]
+            if line.startswith("kami-gc: "):
+                return [line[len("kami-gc: "):]]
     return lines[-3:]
 
 
@@ -215,7 +215,7 @@ def status(settings):
     disc_ok, disc_msg = check_disc(disc)
     if disc_ok and disc_game(disc) != gid:
         disc_ok, disc_msg = False, f"that disc is {disc_game(disc)}, not {SHORT[gid]} ({gid})"
-    host = shadowrun.host_program() or ROOT / "build" / ("shadow-gc.exe" if WINDOWS else "shadow-gc")
+    host = shadowrun.host_program() or ROOT / "build" / ("kami-gc.exe" if WINDOWS else "kami-gc")
     (core, kind), eop = find_core(gid), find_eop()
     opt = lift_optimization(gid)
     if core and kind == "supplied":
@@ -634,11 +634,11 @@ def gui_main():
                 return ""
             progress = ("in step", "in session", "joining", "looking for", "hosting", "joined;")
             for line in reversed(lines):
-                if not line.startswith("shadow-gc: LAN: "):
+                if not line.startswith("kami-gc: LAN: "):
                     continue
                 if any(w in line for w in progress):
                     return ""  # no reason recorded: the game was stopped
-                return line[len("shadow-gc: LAN: "):].replace("LAN: ", "")
+                return line[len("kami-gc: LAN: "):].replace("LAN: ", "")
             return ""
 
         def poll_game(self):

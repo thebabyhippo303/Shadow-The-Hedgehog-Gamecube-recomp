@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# One-time setup on Windows x64: download the pinned LLVM-MinGW compiler and build the host with it (unless bin\shadow-gc.exe
+# One-time setup on Windows x64: download the pinned LLVM-MinGW compiler and build the host with it (unless bin\kami-gc.exe
 # is already included in a Windows package), download the Eye of Providence Windows release (unless already included), and,
 # when given a disc, stage it and lift its core with the pinned Nimbus Lifter (70c9e2c). Every download is checked against
 # its pinned SHA-256. Nothing game-derived is written into this repository; everything goes to ..\work.
@@ -50,7 +50,7 @@ $PyInfo = Find-Python
 $pyw = Get-Command pyw.exe, pythonw.exe -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $pyw -and -not $PyInfo) { Write-Warning 'setup: Python 3 (python.org, with tcl/tk) is needed for the launcher window' }
 
-$IncludedHost = Join-Path $Root 'bin\shadow-gc.exe'
+$IncludedHost = Join-Path $Root 'bin\kami-gc.exe'
 if ((Test-Path $IncludedHost) -and -not $env:SHADOW_REBUILD_HOST) {
     Write-Host "== host (included: $IncludedHost)"
 } else {
@@ -66,12 +66,15 @@ if ((Test-Path $IncludedHost) -and -not $env:SHADOW_REBUILD_HOST) {
     }
     $Cxx = Join-Path $Tools "$LlvmMingw\bin\clang++.exe"
 
-    Write-Host '== host'
+    if (-not $PyInfo) { throw 'setup: Python 3 (python.org) is required to resolve Kami-No-Shinden' }
+    Write-Host '== Kami-No-Shinden host'
+    $Kami = (& $PyInfo.Exe @($PyInfo.Args) (Join-Path $Root 'scripts\kami.py') --work $Work | Select-Object -Last 1).Trim()
+    if ($LASTEXITCODE -or -not $Kami) { throw 'setup: resolving Kami-No-Shinden failed' }
     $Build = Join-Path $Root 'build'
     $Obj = Join-Path $Build 'obj'
     New-Item -ItemType Directory -Force $Obj | Out-Null
-    $hashi = Join-Path $Root 'third_party\hashi\components'
-    $inc = @('-I', (Join-Path $Root 'host'), '-I', "$hashi\gc-dev\include", '-I', "$hashi\gc-cheats\include")
+    $hashi = Join-Path $Kami 'third_party\hashi\components'
+    $inc = @('-I', (Join-Path $Kami 'src'), '-I', "$hashi\gc-dev\include", '-I', "$hashi\gc-cheats\include")
     $objs = @()
     foreach ($c in @("$hashi\gc-dev\src\gc_dev.c", "$hashi\gc-cheats\src\gc_cheats.c")) {
         $o = Join-Path $Obj ([IO.Path]::GetFileNameWithoutExtension($c) + '.o')
@@ -81,13 +84,13 @@ if ((Test-Path $IncludedHost) -and -not $env:SHADOW_REBUILD_HOST) {
     }
     foreach ($s in @('gc_ax', 'gc_host', 'gc_disc', 'gc_lan')) {
         $o = Join-Path $Obj "$s.o"
-        & $Cxx -std=c++17 -O3 -DNDEBUG @inc -c (Join-Path $Root "host\$s.cpp") -o $o
-        if ($LASTEXITCODE) { throw "setup: compiling host\$s.cpp failed" }
+        & $Cxx -std=c++17 -O3 -DNDEBUG @inc -c (Join-Path $Kami "src\$s.cpp") -o $o
+        if ($LASTEXITCODE) { throw "setup: compiling src\$s.cpp failed" }
         $objs += $o
     }
-    & $Cxx -static -o (Join-Path $Build 'shadow-gc.exe') @objs -lws2_32
+    & $Cxx -static -o (Join-Path $Build 'kami-gc.exe') @objs -lws2_32
     if ($LASTEXITCODE) { throw 'setup: linking the host failed' }
-    Write-Host "setup: built $(Join-Path $Build 'shadow-gc.exe')"
+    Write-Host "setup: built $(Join-Path $Build 'kami-gc.exe')"
 }
 
 Write-Host "== Eye of Providence $EopVersion (renderer)"

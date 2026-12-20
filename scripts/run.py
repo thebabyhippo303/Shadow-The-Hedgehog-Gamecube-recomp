@@ -33,7 +33,7 @@ def work_dir():
 
 def host_program():
     """The host: SHADOW_HOST, else this checkout's build, else bin/ beside it (a Windows package)."""
-    name = "shadow-gc.exe" if WINDOWS else "shadow-gc"
+    name = "kami-gc.exe" if WINDOWS else "kami-gc"
     for c in (os.environ.get("SHADOW_HOST", ""), ROOT / "build" / name, ROOT / "bin" / name):
         if c and Path(c).is_file():
             return Path(c)

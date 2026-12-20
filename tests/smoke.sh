@@ -31,7 +31,7 @@ REL_IMAGES=()
 
 LOG="$(mktemp)"
 trap 'rm -f "$LOG"' EXIT
-timeout 180 ./build/shadow-gc \
+timeout 180 ./build/kami-gc \
   --core "$CORE" "${REL_IMAGES[@]}" --disc "$DISC" --eop "$EOP_LIB" \
   --eop-dir "$PWD/smoke-out/eop" \
   --save-dir "$PWD/smoke-out/saves" \
@@ -41,7 +41,7 @@ timeout 180 ./build/shadow-gc \
 cat "$LOG"
 grep -q "stopped after $FRAMES fields" "$LOG" || { echo "smoke: frame limit not reached" >&2; exit 1; }
 # (the host's own lines only: the renderer logs harmless "... unsupported" notes, e.g. GPU timestamps)
-if grep -q "^shadow-gc: .*\(no lifted function\|unmapped address\|untranslated instruction\)\|^\[di\] unsupported command\|unsupported vector stub" "$LOG"; then
+if grep -q "^kami-gc: .*\(no lifted function\|unmapped address\|untranslated instruction\)\|^\[di\] unsupported command\|unsupported vector stub" "$LOG"; then
   echo "smoke: a loud stop fired (see log above)" >&2
   exit 1
 fi

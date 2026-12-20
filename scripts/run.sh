@@ -30,7 +30,8 @@ DISC="$(python3 -I "$ROOT/scripts/shadowdisc.py" import "$DISC")"
 GAME="$(python3 -I "$ROOT/scripts/shadowdisc.py" info "$DISC" | cut -d" " -f1)"
 GW="$WORK/$GAME"
 
-HOST="$ROOT/build/shadow-gc"
+HOST="${SHADOW_HOST:-$ROOT/build/kami-gc}"
+[ -x "$HOST" ] || [ ! -x "$ROOT/bin/kami-gc" ] || HOST="$ROOT/bin/kami-gc"
 [ -x "$HOST" ] || "$ROOT/scripts/build_host.sh"
 
 CORE="${SHADOW_CORE:-$(ls "$GW"/core/*.so "$GW"/ppc/native/*.so 2>/dev/null | head -1 || true)}"

@@ -14,8 +14,7 @@ EOP_LIB="${2:-${EOP_LIB:-$HOME/eye-of-providence-public/build/renderer/base/nati
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="${SHADOW_WORK:-$(dirname "$REPO_ROOT")/work}"
 
-cmake -S . -B build -DCMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE:-Release}" >/dev/null
-cmake --build build --parallel "${JOBS:-4}"
+"$REPO_ROOT/scripts/build_host.sh"
 
 if [ -n "$DISC" ]; then
   if [ ! -f "$WORK/ppc/native/"*.so ] 2>/dev/null; then
@@ -27,6 +26,6 @@ if [ -n "$DISC" ]; then
   echo "build_all: core=$CORE"
   echo "build_all: eop=$EOP_LIB"
   echo "build_all: run it with:"
-  echo "  ./build/shadow-gc --core $CORE --disc $DISC --eop $EOP_LIB"
+  echo "  ./build/kami-gc --core $CORE --disc $DISC --eop $EOP_LIB"
 fi
-echo "build_all: host built at build/shadow-gc"
+echo "build_all: host built at build/kami-gc"

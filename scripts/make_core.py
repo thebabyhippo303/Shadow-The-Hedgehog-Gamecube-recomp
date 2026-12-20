@@ -249,7 +249,7 @@ def main(argv):
     obj_dir = dst / ".obj"
     obj_dir.mkdir(parents=True, exist_ok=True)
     ext = ".dll" if WINDOWS else ".so"
-    flags = [f for f in plan["flags"] if not (WINDOWS and f == "-fPIC")] + [f"-{opt}"]
+    flags = [f for f in plan["flags"] if not (WINDOWS and f == "-fPIC")] + [f"-{opt}"] + ([] if WINDOWS else ["-fno-semantic-interposition"])
     units = plan["units"]
     print(f"make_core: compiling {len(units)} translation units at -{opt} ({jobs} jobs)...", flush=True)
 
@@ -317,7 +317,7 @@ def main(argv):
     if WINDOWS:
         link_cmd += ["-Wl,--export-all-symbols", "-o", str(module), *map(str, objs)]
     else:
-        link_cmd += ["-Wl,-z,defs", "-o", str(module), *map(str, objs), "-lm"]
+        link_cmd += ["-Wl,-z,defs", "-Wl,-Bsymbolic-functions", "-o", str(module), *map(str, objs), "-lm"]
     subprocess.run(link_cmd, check=True)
     shutil.rmtree(obj_dir, ignore_errors=True)
 
