@@ -40,18 +40,18 @@ if [ $# -gt 0 ]; then
     echo "setup: using the core you supplied in $GW/core"
   elif ls "$GW"/ppc/native/*.so >/dev/null 2>&1; then
     # Both release levels are playable. An explicitly requested level or a
-    # change of memory mode only needs a relink from cached portable source.
-    read -r OPT FAST < <(python3 -IB - "$GW/ppc/result.json" <<'PYCORE'
+    # change of memory mode only needs a rebuild from cached portable source.
+    read -r OPT FAST STAMP < <(python3 -IB - "$GW/ppc/result.json" <<'PYCORE'
 import json,sys
 try:
     with open(sys.argv[1]) as f:
         data = json.load(f)
 except (OSError, ValueError):
     data = {}
-print(data.get("optimization") or "?", int(bool(data.get("fastmem"))))
+print(data.get("optimization") or "?", int(bool(data.get("fastmem"))), int(bool(data.get("core_build_ids", {}).get("main"))))
 PYCORE
 )
-    if { [ "$OPT" != O2 ] && [ "$OPT" != O3 ]; } ||
+    if [ "$STAMP" != 1 ] || { [ "$OPT" != O2 ] && [ "$OPT" != O3 ]; } ||
        { [ -n "${SHADOW_OPT:-}" ] && [ "$OPT" != "$SHADOW_OPT" ]; } ||
        [ "$FAST" != "${SHADOW_FASTMEM:-0}" ]; then
       python3 -IB "$ROOT/scripts/make_core.py" "$DISC"

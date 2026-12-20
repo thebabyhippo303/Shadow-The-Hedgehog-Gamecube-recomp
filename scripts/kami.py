@@ -14,8 +14,8 @@ import tempfile
 import urllib.request
 import zipfile
 
-KAMI_COMMIT = "8694df3e9df9e67e0264fb220f055ea1f6aca771"
-KAMI_SHA256 = "2154f9bb02f4a4de4d604c8319f47b001e60a35b9446d1503c9ad4882ea14b1b"
+KAMI_COMMIT = "dc3b26267b1d175e2739d0ceb4050d1b62c345cf"
+KAMI_SHA256 = "f08ebba42ae2cd951b14ceddad5bd0d0cd88eb47c40d232ee69572ef00c31526"
 URL = f"https://codeload.github.com/thebabyhippo303/Kami-No-Shinden/zip/{KAMI_COMMIT}"
 
 
@@ -76,6 +76,15 @@ def resolve(work):
                 raise
             verified(target)
     return target
+
+
+def image_stamper(work):
+    """Use the ID format distributed with this exact host revision."""
+    import runpy
+    helper = resolve(work) / "scripts/kami_core_id.py"
+    if not helper.is_file():
+        raise ValueError("This host source is missing scripts/kami_core_id.py")
+    return runpy.run_path(str(helper))["stamp"]
 
 
 def main():

@@ -125,7 +125,7 @@ if ($Disc) {
         $ResFile = Join-Path $Gw 'ppc\result.json'
         $Meta = if (Test-Path $ResFile) { Get-Content $ResFile -Raw | ConvertFrom-Json } else { $null }
         $Opt = $Meta.optimization
-        if ($Meta.fastmem -or ($Opt -notin @('O2', 'O3')) -or ($env:SHADOW_OPT -and $Opt -ne $env:SHADOW_OPT)) {
+        if (-not $Meta.core_build_ids.main -or $Meta.fastmem -or ($Opt -notin @('O2', 'O3')) -or ($env:SHADOW_OPT -and $Opt -ne $env:SHADOW_OPT)) {
             Write-Host "setup: rebuilding $Game with checked memory from cached source"
             & $PyExe @PyArgs (Join-Path $Root 'scripts\make_core.py') $Staged
             if ($LASTEXITCODE) { throw "setup: rebuilding $Game failed" }
