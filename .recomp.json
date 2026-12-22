@@ -1,0 +1,46 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Shadow the Hedgehog",
+  "wikidata": "Q1140411",
+  "system": "GameCube",
+  "type": "recomp",
+  "original": {
+    "region": "USA",
+    "serial": "GUPE8P"
+  },
+  "project": "Shadow the Hedgehog GameCube Recomp",
+  "status": "in-progress",
+  "targets": [
+    "Linux",
+    "Windows",
+    "Android"
+  ],
+  "toolchain": [
+    "Nimbus Lifter",
+    "Kami-No-Shinden",
+    "Eye of Providence"
+  ],
+  "approach": "Ahead-of-time PowerPC-to-C static recompilation on shared Kami-No-Shinden host and Eye of Providence Direct GX Vulkan renderer",
+  "maintainers": [
+    {
+      "name": "thebabyhippo303",
+      "link": "https://github.com/thebabyhippo303"
+    },
+    {
+      "name": "Animorph Allocations",
+      "link": "https://nimbusrecomp.org/"
+    }
+  ],
+  "links": [
+    {
+      "label": "Website",
+      "url": "https://nimbusrecomp.org/"
+    }
+  ],
+  "tags": [
+    "vulkan",
+    "direct-gx",
+    "bring-up"
+  ],
+  "notes": "Running on shared Kami-No-Shinden and Eye of Providence (Direct GX, zero FIFO bytes). Title screen, cutscenes, and Westopolis gameplay verified at 60 FPS on Linux and Windows, with Android and desktop LAN work in progress. Bring your own USA disc."
+}
